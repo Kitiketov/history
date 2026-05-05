@@ -12,6 +12,13 @@
 
 # testing
 /coverage
+/.playwright-mcp/
+/history-atlas-redesign*.png
+/history-atlas-contour-map.png
+/history-atlas-sidebar-timeline-fixed.png
+/history-atlas-fixed-reference-style.png
+/history-atlas-final-reference-fix.png
+/history-atlas-final-clean.png
 
 # next.js
 /.next/

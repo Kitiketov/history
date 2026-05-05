@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #eef3f8;
+  --foreground: #0f172a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+.atlas-select {
+  color-scheme: dark;
+}
+
+.atlas-select option {
+  background: #07111f;
+  color: #f8fafc;
+  font-weight: 800;
+}
+
+.atlas-select option:checked {
+  background: #1f6f88;
+  color: #ffffff;
+}
+
+.atlas-sidebar-scroll {
+  scrollbar-color: rgba(125, 211, 252, 0.42) transparent;
+  scrollbar-width: thin;
+}
+
+.atlas-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.atlas-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(125, 211, 252, 0.34);
+  border-radius: 999px;
+}
+
+.atlas-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.leaflet-container {
+  background:
+    linear-gradient(rgba(66, 157, 181, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(66, 157, 181, 0.16) 1px, transparent 1px),
+    linear-gradient(135deg, #c9e9f2, #fbfdff 42%, #d7edf4);
+  background-size: 112px 112px, 112px 112px, auto;
+  font-family: var(--font-sans), sans-serif;
+  box-shadow:
+    inset 0 0 0 1px rgba(77, 154, 172, 0.28),
+    inset 0 0 0 12px rgba(255, 255, 255, 0.32);
+}
+
+.leaflet-tile-pane {
+  filter: grayscale(0.22) sepia(0.16) hue-rotate(155deg) saturate(1.12)
+    brightness(1.04) contrast(1.12);
+  opacity: 1;
+}
+
+.leaflet-container::after {
+  background:
+    linear-gradient(90deg, rgba(36, 132, 158, 0.08), transparent 18%, transparent 82%, rgba(36, 132, 158, 0.08)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 34%, transparent 72%, rgba(255, 255, 255, 0.06)),
+    rgba(208, 237, 245, 0.1);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 250;
+}
+
+.leaflet-container::before {
+  border: 1px solid rgba(70, 149, 166, 0.34);
+  content: "";
+  inset: 14px;
+  pointer-events: none;
+  position: absolute;
+  z-index: 251;
+}
+
+.leaflet-control-attribution {
+  background: rgba(248, 251, 255, 0.72);
+  border-top-left-radius: 0.75rem;
+  color: rgba(51, 65, 85, 0.62);
+  font-size: 9px;
+  line-height: 1.2;
+  padding: 2px 6px;
+}
+
+.leaflet-control-attribution a {
+  color: rgba(15, 118, 110, 0.74);
+}
+
+.leaflet-tooltip {
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+  font-weight: 800;
+  padding: 6px 10px;
+}
+
+.route-marker {
+  align-items: center;
+  background: var(--route-color);
+  border: 2.5px solid #f8fbff;
+  border-radius: 999px;
+  box-shadow:
+    0 8px 20px rgba(21, 68, 78, 0.18),
+    0 0 0 4px rgba(248, 251, 255, 0.78);
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+  opacity: var(--marker-opacity);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.route-marker svg {
+  height: 58%;
+  width: 58%;
+}
+
+.route-marker-active {
+  background: #fbfdff;
+  border-color: var(--route-color);
+  box-shadow:
+    0 12px 28px rgba(21, 68, 78, 0.24),
+    0 0 0 5px rgba(255, 255, 255, 0.84),
+    0 0 0 8px color-mix(in srgb, var(--route-color) 24%, transparent);
+  color: var(--route-color);
+  transform: scale(1.12);
+}
+
+.route-direction-arrow {
+  filter:
+    drop-shadow(0 0 1px rgba(255, 255, 255, 0.95))
+    drop-shadow(0 3px 6px rgba(21, 68, 78, 0.14));
+  pointer-events: none;
+}
+
+.timeline-range {
+  accent-color: #f2b84b;
+  cursor: pointer;
+}
+
+.timeline-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
