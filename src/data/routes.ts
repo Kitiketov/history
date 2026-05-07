@@ -1,13 +1,20 @@
+import { extraHistoricalRoutes } from "@/data/routes-extra";
+
 export type RouteCategory = "походы" | "восстания" | "торговые пути";
 
 export type RoutePeriod =
   | "Древняя Русь"
   | "Средневековые торговые пути"
+  | "XIII век"
   | "Русско-литовские войны"
+  | "Ливонская война"
   | "Смута"
   | "XVII век"
   | "Реформы Петра I"
-  | "XVIII век";
+  | "XVIII век"
+  | "Наполеоновские войны"
+  | "Революция 1917 года"
+  | "Великая Отечественная война";
 
 export type EventType =
   | "город"
@@ -56,11 +63,16 @@ export const routeCategories: RouteCategory[] = [
 export const routePeriods: RoutePeriod[] = [
   "Древняя Русь",
   "Средневековые торговые пути",
+  "XIII век",
   "Русско-литовские войны",
+  "Ливонская война",
   "Смута",
   "XVII век",
   "Реформы Петра I",
   "XVIII век",
+  "Наполеоновские войны",
+  "Революция 1917 года",
+  "Великая Отечественная война",
 ];
 
 export const categoryLabels: Record<RouteCategory, string> = {
@@ -1396,6 +1408,7 @@ export const historicalRoutes: HistoricalRoute[] = [
       },
     ],
   },
+  ...extraHistoricalRoutes,
 ];
 
 export const allRouteEvents = historicalRoutes.flatMap((route) =>

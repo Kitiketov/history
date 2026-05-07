@@ -124,11 +124,11 @@ button {
 .route-marker {
   align-items: center;
   background: var(--route-color);
-  border: 2.5px solid #f8fbff;
+  border: var(--marker-border, 2.5px) solid #f8fbff;
   border-radius: 999px;
   box-shadow:
-    0 8px 20px rgba(21, 68, 78, 0.18),
-    0 0 0 4px rgba(248, 251, 255, 0.78);
+    0 var(--marker-shadow-offset, 8px) var(--marker-shadow-blur, 20px) rgba(21, 68, 78, 0.18),
+    0 0 0 var(--marker-ring, 4px) rgba(248, 251, 255, 0.78);
   color: #ffffff;
   display: flex;
   justify-content: center;
@@ -147,9 +147,9 @@ button {
   background: #fbfdff;
   border-color: var(--route-color);
   box-shadow:
-    0 12px 28px rgba(21, 68, 78, 0.24),
-    0 0 0 5px rgba(255, 255, 255, 0.84),
-    0 0 0 8px color-mix(in srgb, var(--route-color) 24%, transparent);
+    0 var(--marker-active-shadow-offset, 12px) var(--marker-active-shadow-blur, 28px) rgba(21, 68, 78, 0.24),
+    0 0 0 var(--marker-active-white-ring, 5px) rgba(255, 255, 255, 0.84),
+    0 0 0 var(--marker-active-color-ring, 8px) color-mix(in srgb, var(--route-color) 24%, transparent);
   color: var(--route-color);
   transform: scale(1.12);
 }

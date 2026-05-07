@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   divIcon,
   layerGroup,
@@ -35,6 +35,8 @@ type LeafletContainer = HTMLDivElement & {
   _leaflet_id?: number;
 };
 
+const INITIAL_ZOOM = 2.5;
+
 const eventTypeTitle: Record<RouteEvent["type"], string> = {
   город: "Город",
   битва: "Битва",
@@ -58,11 +60,23 @@ function resetLeafletContainer(container: LeafletContainer) {
   delete container._leaflet_id;
 }
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function getMarkerZoomScale(zoomLevel: number) {
+  return clamp(1 - (zoomLevel - INITIAL_ZOOM) * 0.12, 0.42, 1.02);
+}
+
+function getArrowZoomScale(zoomLevel: number) {
+  return clamp(1 - (zoomLevel - INITIAL_ZOOM) * 0.2, 0.14, 1);
+}
+
 function eventTypeSvg(type: RouteEvent["type"]) {
   const common = `fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24"`;
 
   if (type === "битва") {
-    return `<svg ${common}><path d="M5 19 19 5"/><path d="m15 5 4 4"/><path d="M19 19 5 5"/><path d="m9 5-4 4"/></svg>`;
+    return `<svg ${common}><g transform="translate(0 24) scale(1 -1)"><path d="M5 19 19 5"/><path d="m15 5 4 4"/><path d="M19 19 5 5"/><path d="m9 5-4 4"/></g></svg>`;
   }
 
   if (type === "восстание") {
@@ -98,23 +112,34 @@ function routeMarkerIcon({
   isDimmed,
   isSelectedRoute,
   route,
+  zoomLevel,
 }: {
   event: RouteEvent;
   isActive: boolean;
   isDimmed: boolean;
   isSelectedRoute: boolean;
   route: HistoricalRoute;
+  zoomLevel: number;
 }) {
-  const size = isActive ? 38 : isSelectedRoute ? 31 : 25;
+  const baseSize = isActive ? 38 : isSelectedRoute ? 31 : 25;
+  const size = Math.round(baseSize * getMarkerZoomScale(zoomLevel));
   const opacity = isDimmed ? 0.26 : 1;
   const typeTitle = escapeHtml(eventTypeTitle[event.type]);
   const routeColor = getRouteColor(route);
+  const borderWidth = Math.max(1.75, Number((size * 0.08).toFixed(2)));
+  const ringWidth = Math.max(2.5, Number((size * 0.14).toFixed(2)));
+  const shadowOffset = Math.max(4, Math.round(size * 0.24));
+  const shadowBlur = Math.max(12, Math.round(size * 0.62));
+  const activeShadowOffset = Math.max(6, Math.round(size * 0.28));
+  const activeShadowBlur = Math.max(16, Math.round(size * 0.76));
+  const activeWhiteRing = Math.max(3, Number((size * 0.14).toFixed(2)));
+  const activeColorRing = Math.max(5, Number((size * 0.22).toFixed(2)));
 
   return divIcon({
     className: "",
     html: `<div class="route-marker ${
       isActive ? "route-marker-active" : ""
-    }" style="--route-color:${routeColor};--marker-opacity:${opacity};width:${size}px;height:${size}px" title="${typeTitle}">${
+    }" style="--route-color:${routeColor};--marker-opacity:${opacity};--marker-border:${borderWidth}px;--marker-ring:${ringWidth}px;--marker-shadow-offset:${shadowOffset}px;--marker-shadow-blur:${shadowBlur}px;--marker-active-shadow-offset:${activeShadowOffset}px;--marker-active-shadow-blur:${activeShadowBlur}px;--marker-active-white-ring:${activeWhiteRing}px;--marker-active-color-ring:${activeColorRing}px;width:${size}px;height:${size}px" title="${typeTitle}">${
       eventTypeSvg(event.type)
     }</div>`,
     iconAnchor: [size / 2, size / 2],
@@ -131,6 +156,7 @@ function addDirectionArrow({
   routeColor,
   routesLayer,
   to,
+  zoomLevel,
 }: {
   from: RouteEvent;
   isDimmed: boolean;
@@ -139,14 +165,17 @@ function addDirectionArrow({
   routeColor: string;
   routesLayer: LayerGroup;
   to: RouteEvent;
+  zoomLevel: number;
 }) {
   const fromPoint = map.latLngToLayerPoint(from.coordinates);
   const toPoint = map.latLngToLayerPoint(to.coordinates);
   const deltaX = toPoint.x - fromPoint.x;
   const deltaY = toPoint.y - fromPoint.y;
   const segmentLength = Math.hypot(deltaX, deltaY);
+  const arrowScale = getArrowZoomScale(zoomLevel);
+  const minSegmentLength = Math.max(18, 52 * arrowScale);
 
-  if (segmentLength < 44) {
+  if (segmentLength < minSegmentLength) {
     return;
   }
 
@@ -154,9 +183,10 @@ function addDirectionArrow({
   const unitY = deltaY / segmentLength;
   const perpendicularX = -unitY;
   const perpendicularY = unitX;
-  const arrowLength = isSelectedRoute ? 14 : 11;
-  const arrowWidth = isSelectedRoute ? 5.5 : 4.5;
+  const arrowLength = (isSelectedRoute ? 11 : 8.5) * arrowScale;
+  const arrowWidth = (isSelectedRoute ? 4.2 : 3.4) * arrowScale;
   const opacity = isDimmed ? 0.12 : isSelectedRoute ? 0.98 : 0.76;
+  const weightScale = clamp(arrowScale + 0.18, 0.42, 1);
   const tipPoint = fromPoint.add(toPoint.subtract(fromPoint).multiplyBy(0.56));
   const basePoint = tipPoint.subtract([unitX * arrowLength, unitY * arrowLength]);
   const leftPoint = basePoint.add([
@@ -181,7 +211,7 @@ function addDirectionArrow({
       lineCap: "round",
       lineJoin: "round",
       opacity,
-      weight: isSelectedRoute ? 3.2 : 2.5,
+      weight: (isSelectedRoute ? 3.2 : 2.5) * weightScale,
     },
   ).addTo(routesLayer);
 }
@@ -207,6 +237,7 @@ export function RouteMap({
   const routesLayerRef = useRef<LayerGroup | null>(null);
   const lastBoundsKeyRef = useRef<string | undefined>(undefined);
   const onSelectEventRef = useRef(onSelectEvent);
+  const [zoomLevel, setZoomLevel] = useState(INITIAL_ZOOM);
   const selectedEvent = getSelectedEvent(routes, selectedEventId);
 
   useEffect(() => {
@@ -227,11 +258,12 @@ export function RouteMap({
       maxZoom: 9,
       minZoom: 2.25,
       scrollWheelZoom: true,
-      zoom: 2.5,
+      zoom: INITIAL_ZOOM,
       zoomControl: false,
       zoomSnap: 0.25,
     });
     const routesLayer = layerGroup().addTo(map);
+    const handleZoomEnd = () => setZoomLevel(map.getZoom());
     const resizeObserver =
       typeof ResizeObserver === "undefined"
         ? undefined
@@ -242,13 +274,17 @@ export function RouteMap({
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
       subdomains: "abcd",
     }).addTo(map);
+    map.attributionControl.setPrefix("");
 
     resizeObserver?.observe(container);
+    map.on("zoomend", handleZoomEnd);
+    handleZoomEnd();
     mapRef.current = map;
     routesLayerRef.current = routesLayer;
 
     return () => {
       resizeObserver?.disconnect();
+      map.off("zoomend", handleZoomEnd);
       routesLayer.clearLayers();
       map.remove();
       resetLeafletContainer(container);
@@ -271,13 +307,28 @@ export function RouteMap({
       const isSelectedRoute = route.id === selectedRouteId;
       const isDimmed = Boolean(selectedRouteId) && !isSelectedRoute;
       const routeColor = getRouteColor(route);
+      const lineCasingOptions: PathOptions = {
+        color: "#f8fbff",
+        interactive: false,
+        lineCap: "round",
+        lineJoin: "round",
+        opacity: isDimmed ? 0.05 : isSelectedRoute ? 0.64 : 0.46,
+        weight: isSelectedRoute ? 8.5 : 4.8,
+      };
       const lineOptions: PathOptions = {
         color: routeColor,
-        opacity: isDimmed ? 0.1 : 0.95,
-        weight: isSelectedRoute ? 5 : 2,
+        lineCap: "round",
+        lineJoin: "round",
+        opacity: isDimmed ? 0.16 : 0.95,
+        weight: isSelectedRoute ? 5 : 2.6,
       };
 
       if (events.length > 1) {
+        polyline(
+          events.map((event) => event.coordinates),
+          lineCasingOptions,
+        ).addTo(routesLayer);
+
         polyline(
           events.map((event) => event.coordinates),
           lineOptions,
@@ -292,6 +343,7 @@ export function RouteMap({
             routeColor,
             routesLayer,
             to: events[index + 1],
+            zoomLevel,
           }),
         );
       }
@@ -306,6 +358,7 @@ export function RouteMap({
             isDimmed,
             isSelectedRoute,
             route,
+            zoomLevel,
           }),
         });
 
@@ -326,7 +379,7 @@ export function RouteMap({
           .addTo(routesLayer);
       });
     });
-  }, [routes, selectedEventId, selectedRouteId]);
+  }, [routes, selectedEventId, selectedRouteId, zoomLevel]);
 
   useEffect(() => {
     const map = mapRef.current;
